@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REDDI AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:white;font-family:Arial,sans-serif}
+header{padding:20px;background:#101a2b;border-bottom:1px solid #26364b}
+.logo{font-size:30px;font-weight:bold;color:#36e6c0}
+.logo span{color:white}
+header p{color:#9aabc0;margin-bottom:0}
+main{max-width:850px;margin:auto;padding:22px}
+h2{margin-top:25px}
+.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tool{background:#142238;padding:17px;border:1px solid #263c54;border-radius:13px;color:white;text-align:left;font-size:15px}
+.tool:active{background:#1d3c4c}
+.chat{background:#111d30;border:1px solid #2a4059;padding:18px;border-radius:15px;margin-top:20px}
+#messages{min-height:130px;max-height:300px;overflow:auto;color:#d7e3ef;line-height:1.5}
+textarea{width:100%;padding:15px;background:#080f1d;color:white;border:1px solid #40516a;border-radius:10px;font-size:16px;resize:vertical}
+button{cursor:pointer}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.actions button{padding:12px 15px;border:0;border-radius:9px;background:#32d9b5;color:#06151a;font-weight:bold}
+.actions .secondary{background:#26374d;color:white}
+footer{text-align:center;color:#8193aa;padding:25px;font-size:13px}
+@media(min-width:650px){.tools{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">REDDI<span> AI</span></div>
+ <p>Your intelligent assistant. One place. Many possibilities.</p>
+</header>
+<main>
+ <h2>Welcome to REDDI 👋</h2>
+ <p>What would you like to do today?</p>
+
+ <h2>Explore AI Tools</h2>
+ <div class="tools" id="tools"></div>
+
+ <div class="chat">
+  <h2>💬 Chat with REDDI</h2>
+  <div id="messages">Hello! I'm REDDI. Choose a tool or type a message to get started.</div>
+  <textarea id="prompt" rows="3" placeholder="Ask REDDI anything..."></textarea>
+  <div class="actions">
+   <button onclick="sendMessage()">Send</button>
+   <button class="secondary" onclick="listen()">🎤 Speak</button>
+   <button class="secondary" onclick="speakReply()">🔊 Read reply</button>
+  </div>
+ </div>
+</main>
+<footer>REDDI AI • Built for everyone</footer>
+<script>
+const toolNames=[
+"AI Chat","Writing Studio","Summarizer","Translator",
+"Code Assistant","Study Tutor","Math Helper","Research Planner",
+"Email Writer","CV Builder","Business Ideas","Social Captions",
+"Story Creator","Brainstorm","Grammar Fixer","Explain Simply",
+"Quiz Maker","Presentation Planner","Meeting Notes","Prompt Builder"
+];
+
+const tools=document.getElementById("tools");
+toolNames.forEach(name=>{
+ const b=document.createElement("button");
+ b.className="tool";
+ b.textContent="✦ "+name;
+ b.onclick=()=>{
+  document.getElementById("prompt").value=
+  "Help me with "+name+": ";
+  document.getElementById("prompt").focus();
+ };
+ tools.appendChild(b);
+});
+
+function sendMessage(){
+ const box=document.getElementById("prompt");
+ const message=box.value.trim();
+ if(!message)return;
+ document.getElementById("messages").textContent=
+ "You: "+message+"\n\nREDDI: Your interface is working! The AI connection will be added in our next stage.";
+ box.value="";
+}
+
+function listen(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  alert("Voice recognition is not supported in this browser. Try Chrome.");
+  return;
+ }
+ const recognition=new SpeechRecognition();
+ recognition.lang="en-US";
+ recognition.onresult=e=>{
+  document.getElementById("prompt").value=e.results[0][0].transcript;
+ };
+ recognition.start();
+}
+
+function speakReply(){
+ const text=document.getElementById("messages").textContent;
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+  speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+ }else{
+  alert("Voice playback is not supported in this browser.");
+ }
+}
+</script>
+</body>
+</html>
